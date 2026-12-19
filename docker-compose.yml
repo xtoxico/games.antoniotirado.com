@@ -1,0 +1,24 @@
+services:
+  games:
+    build: .
+    image: games-arcade:latest
+    container_name: games-arcade
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Madrid
+    volumes:
+      - ./data:/data
+    networks:
+      - proxy_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy_network"
+      - "traefik.http.routers.games.rule=Host(`games.antoniotirado.com`)"
+      - "traefik.http.routers.games.entrypoints=websecure"
+      - "traefik.http.routers.games.tls=true"
+      - "traefik.http.routers.games.tls.certresolver=letsencrypt"
+      - "traefik.http.services.games.loadbalancer.server.port=8080"
+
+networks:
+  proxy_network:
+    external: true
